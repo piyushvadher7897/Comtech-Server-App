@@ -626,6 +626,7 @@ console.log("ismarket", ismarket);
   };
 
   const getPM2ByName = (arr, ...names) => {
+    // console.log("getPM2ByName called with names:", arr, names);
     if (!arr || !Array.isArray(arr)) return undefined;
     const targets = names.map(n => String(n).toLowerCase());
     return arr.find(p => p?.name && targets.includes(String(p.name).toLowerCase()));
@@ -754,6 +755,11 @@ console.log("ismarket", ismarket);
 
   const whitelabel = getPM2ByName(status.pm2, 'WL-backend', 'wl-backend', 'App', 'app', 'whitelabel');
   const comtech = getPM2ByName(status.pm2, 'comtech-backend', 'Comtech-backend', 'comtech');
+  const pwa = getPM2ByName(status.pm2, 'comtech-pwa', 'PWA', 'pwa-application');
+  const pwaServerData = {
+    ...pwa,
+    backupDate: status?.pwaModifiedAt,
+  };
   console.log("disks==>", status?.disks);
   const diskList = Array.isArray(status?.disks)
     ? status.disks
@@ -842,6 +848,12 @@ console.log("ismarket", ismarket);
             serverData={{...comtech,"backupDate":status?.comtechModifiedAt}}
             backupDate={status.comtechModifiedAt}
             onPress={() => handleServerPress({...comtech,"backupDate":status?.comtechModifiedAt}, 'Admin Backend Live')}
+          />
+          <ServerRow
+            title="PWA Application Live"
+            serverData={pwaServerData}
+            backupDate={status.pwaModifiedAt}
+            onPress={() => handleServerPress(pwaServerData, 'PWA Application Live')}
           />
           <ServerRow
             title="Redis Server Live"

@@ -17,6 +17,7 @@ export const SERVER_ICON_TYPES = {
   'Whitelabel Live': 'whitelabel',
   'ComTech App Live': 'comtech',
   'Admin Backend Live': 'admin',
+  'PWA Application Live': 'comtech',
   'Redis Server Live': 'redis',
   'StoneX Api Live': 'stonex',
   'DB Sync Live': 'sync',
