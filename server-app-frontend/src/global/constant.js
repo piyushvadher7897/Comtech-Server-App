@@ -1,8 +1,10 @@
 // ─── Server Side tab (prices, socket, server status, notifications) ───
 // Always production — independent of Admin Side local dev settings.
-const SERVER_PROD_URL = 'https://appapi.comtechgold.com';
+const SERVER_PROD_URL = 'https://monitor.comtechgold.com';
 // const SERVER_PROD_URL = 'http://192.168.1.7:5060';
-const SERVER_SOCKET_PROD = 'ws://78.129.235.51:5080';
+const SERVER_SOCKET_PROD = 'https://monitor.comtechgold.com';
+// Gold price Socket.IO feed uses the same production API host as cGold.
+const SERVER_PRICE_SOCKET_PROD = 'https://appapi.comtechgold.com';
 // const SERVER_SOCKET_LOCAL = 'ws://192.168.1.7:5081';
 
 // ─── Admin Side tab (fund deposit approval — /api/appadmin/*) ───
@@ -28,6 +30,7 @@ const getLocalAdminUrl = () => {
 // Server Side — always uses production/remote backend (prices, status socket, notifications)
 export const SERVER_APP_URL = SERVER_PROD_URL;
 export const Shoket_URL = SERVER_SOCKET_PROD;
+export const SERVER_PRICE_SOCKET_URL = SERVER_PRICE_SOCKET_PROD;
 
 // Admin Side — live users. Set ADMIN_USE_REMOTE_TEST = true to use the test host.
 export const ADMIN_APP_URL = ADMIN_USE_REMOTE_TEST

@@ -13,7 +13,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import ServerStatus from '../screens/ServerStatus';
-import { getPriceSocket, syncPriceSocketAuth } from '../services/priceSocket';
+import {
+  connectPriceSocket,
+  disconnectPriceSocket,
+  getPriceSocket,
+  syncPriceSocketAuth,
+} from '../services/priceSocket';
 import GoldCard, { GoldLabel, GoldMeta, GoldValue } from '../components/GoldCard';
 import { GoldBarsIcon, BalanceScaleIcon, PriceIconBadge } from '../components/PriceIcons';
 import { colors, cardShadow } from '../theme/theme';
@@ -65,7 +70,14 @@ const HomeScreen = ({ navigation }) => {
 
   const onRefresh = () => {
     setRefreshing(true);
-    getPriceSocket().emit('getprice');
+    const socket = getPriceSocket();
+    if (socket.connected) {
+      socket.emit('getprice');
+    } else {
+      connectPriceSocket().then(activeSocket => {
+        if (activeSocket.connected) activeSocket.emit('getprice');
+      });
+    }
     if (serverStatusRef.current) {
       serverStatusRef.current();
     }
@@ -74,7 +86,6 @@ const HomeScreen = ({ navigation }) => {
 
   useEffect(() => {
     const socket = getPriceSocket();
-    socket.emit('getprice');
     const updatePrice = data => {
       setIsMarket(data.isMarket);
       setPrice({ price: data.stonexprice * 3.675, loading: false });
@@ -82,8 +93,17 @@ const HomeScreen = ({ navigation }) => {
       setPriceUpdatedAt(pickPriceUpdatedAt(data));
       setRefreshing(false);
     };
+    const requestPrice = () => socket.emit('getprice');
     socket.on('getpriceUpdate', updatePrice);
-    return () => socket.off('getpriceUpdate', updatePrice);
+    socket.on('connect', requestPrice);
+    connectPriceSocket().then(activeSocket => {
+      if (activeSocket.connected) requestPrice();
+    });
+    return () => {
+      socket.off('getpriceUpdate', updatePrice);
+      socket.off('connect', requestPrice);
+      disconnectPriceSocket();
+    };
   }, []);
 
   useFocusEffect(
