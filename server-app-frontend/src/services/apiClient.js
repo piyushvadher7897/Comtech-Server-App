@@ -6,6 +6,11 @@ import {
   handleAdminUnauthorized,
   refreshAdminTokenIfNeeded,
 } from './adminTokenRefresh';
+import {
+  decryptPayload,
+  encryptPayload,
+  isEncryptedEnvelope,
+} from './payloadCrypto';
 
 const api = axios.create({
   baseURL: ADMIN_APP_URL,
@@ -34,12 +39,49 @@ api.interceptors.request.use(async config => {
       ? token
       : `Bearer ${token}`;
   }
+
+  const method = String(config.method || 'get').toLowerCase();
+  const isFormData =
+    typeof FormData !== 'undefined' && config.data instanceof FormData;
+  if (
+    ['post', 'put', 'patch'].includes(method) &&
+    config.data &&
+    !config.skipEncryption &&
+    !isFormData
+  ) {
+    const encrypted = encryptPayload(config.data);
+    if (!isEncryptedEnvelope(encrypted)) {
+      throw new Error('Payload encryption failed');
+    }
+    config.data = encrypted;
+    config.headers['x-payload-encrypted'] = 'true';
+  }
   return config;
 });
 
 api.interceptors.response.use(
-  response => response,
+  response => {
+    if (isEncryptedEnvelope(response?.data)) {
+      response.data = decryptPayload(
+        response.data.encryptedData,
+        response.data.iv,
+        response.data.tag,
+      );
+    }
+    return response;
+  },
   async error => {
+    if (isEncryptedEnvelope(error?.response?.data)) {
+      try {
+        error.response.data = decryptPayload(
+          error.response.data.encryptedData,
+          error.response.data.iv,
+          error.response.data.tag,
+        );
+      } catch (_) {
+        // Keep the original error when the encrypted error body is invalid.
+      }
+    }
     const status = error?.response?.status;
     const originalRequest = error?.config;
     const isRefreshCall = originalRequest?.url?.includes('/auth/refresh-token');
