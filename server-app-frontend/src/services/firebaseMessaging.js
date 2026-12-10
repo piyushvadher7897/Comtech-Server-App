@@ -2,23 +2,27 @@
  * Server Side tab only — monitoring alerts (Redis/PM2/disk).
  * Registers FCM token with production SERVER_APP_URL. Do not use for Admin Side.
  */
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getMessaging,
+} from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import {Platform} from 'react-native';
 import {SERVER_APP_URL} from '../global/constant';
 
 const LOG = '[ServerFCM]';
+const messaging = getMessaging();
 
 const requestUserPermission = async () => {
   if (Platform.OS !== 'ios') {
     return true;
   }
 
-  const authStatus = await messaging().requestPermission();
+  const authStatus = await messaging.requestPermission();
   const enabled =
-    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+    authStatus === AuthorizationStatus.AUTHORIZED ||
+    authStatus === AuthorizationStatus.PROVISIONAL;
 
   if (!enabled) {
     console.log(LOG, 'Notification permission not granted');
@@ -54,8 +58,8 @@ const getFcmToken = async () => {
     return null;
   }
 
-  await messaging().registerDeviceForRemoteMessages();
-  const fcmToken = await messaging().getToken();
+  await messaging.registerDeviceForRemoteMessages();
+  const fcmToken = await messaging.getToken();
 
   if (!fcmToken) {
     console.log(LOG, 'No FCM token received');
@@ -78,13 +82,13 @@ export const initializeFirebaseMessaging = async () => {
   try {
     await getFcmToken();
 
-    const unsubscribeTokenRefresh = messaging().onTokenRefresh(async newToken => {
+    const unsubscribeTokenRefresh = messaging.onTokenRefresh(async newToken => {
       console.log(LOG, 'Token refreshed');
       await updateMonitoringToken(newToken);
       await AsyncStorage.setItem('fcm_token', newToken);
     });
 
-    const unsubscribeForeground = messaging().onMessage(async remoteMessage => {
+    const unsubscribeForeground = messaging.onMessage(async remoteMessage => {
       console.log(LOG, 'Foreground message:', JSON.stringify(remoteMessage));
     });
 
@@ -102,21 +106,21 @@ export const setupForegroundNotificationHandlers = (
   onForegroundMessage,
   lastMessageId,
 ) => {
-  const unsubscribe = messaging().onMessage(async remoteMessage => {
+  const unsubscribe = messaging.onMessage(async remoteMessage => {
     if (remoteMessage.messageId === lastMessageId) {
       return;
     }
     onForegroundMessage(remoteMessage);
   });
 
-  messaging().onNotificationOpenedApp(remoteMessage => {
+  messaging.onNotificationOpenedApp(remoteMessage => {
     console.log(LOG, 'Opened from background:', remoteMessage);
     if (remoteMessage?.notification) {
       onForegroundMessage(remoteMessage);
     }
   });
 
-  messaging()
+  messaging
     .getInitialNotification()
     .then(remoteMessage => {
       if (remoteMessage?.notification) {

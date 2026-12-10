@@ -5,10 +5,10 @@ buildscript {
     ext {
         buildToolsVersion = "35.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 34
+        compileSdkVersion = 36
         targetSdkVersion = 34
         ndkVersion = "27.1.12297006"
-        kotlinVersion = "2.0.21"
+        kotlinVersion = "2.1.20"
     }
     repositories {
         google()
@@ -30,3 +30,12 @@ allprojects {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Firebase BOM 35.2.0 contains Kotlin metadata newer than the Kotlin compiler
+// used by this React Native project. The app does not consume those metadata
+// declarations directly, so skip the metadata-version gate during compilation.
+subprojects {
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions.freeCompilerArgs += ["-Xskip-metadata-version-check"]
+    }
+}

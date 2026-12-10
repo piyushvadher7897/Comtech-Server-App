@@ -9,15 +9,15 @@ const SERVER_PRICE_SOCKET_PROD = 'https://appapi.comtechgold.com';
 
 // ─── Admin Side tab (fund deposit approval — /api/appadmin/*) ───
 const ADMIN_PROD_URL = 'https://appapi.comtechgold.com';
-const ADMIN_LOCAL_PORT = 5056; // match cgoldBack_new_transform/envs/local.env PORT
+const ADMIN_LOCAL_PORT = 5001; // match cgoldBack_new_transform/envs/local.env PORT
 
 // Set Mac LAN IP when testing admin on a physical phone (e.g. '192.168.1.42')
-const ADMIN_LOCAL_HOST = null;
-// const ADMIN_LOCAL_HOST = '192.168.1.7';
+// const ADMIN_LOCAL_HOST = null;
+const ADMIN_LOCAL_HOST = '192.168.1.3';
 
 // true = release APK also uses http://78.129.235.52:5056 for admin APIs.
 // false = release APK uses https://appapi.comtechgold.com
-const ADMIN_USE_REMOTE_TEST = false;
+const ADMIN_USE_REMOTE_TEST = true;
 
 const getLocalAdminUrl = () => {
   if (ADMIN_LOCAL_HOST) {
@@ -45,6 +45,10 @@ export const SERVER_APP_HEADERS = {
   'User-Agent': SERVER_APP_USER_AGENT,
   comtechserver: 'true',
 };
+
+// Must match PAYLOAD_ENCRYPTION_KEY on the API and the mobile app.
+// AES-256-GCM requires exactly 32 UTF-8 bytes.
+export const PAYLOAD_ENCRYPTION_KEY = 'bzuLI4r5rM66ta8B+t55zMNiZsiZYtBR';
 
 // Backward compatibility for server-side screens (HomeScreen socket, etc.)
 export const APP_URL = SERVER_APP_URL;

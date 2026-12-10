@@ -2,7 +2,10 @@
  * Admin Side only — fund deposit approval push notifications.
  * Registers FCM token with local ADMIN_APP_URL after admin login.
  */
-import messaging from '@react-native-firebase/messaging';
+import {
+  AuthorizationStatus,
+  getMessaging,
+} from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import {PermissionsAndroid, Platform} from 'react-native';
@@ -13,6 +16,7 @@ import {handleFundDepositNotification, handleFundWithdrawNotification} from '../
 const ADMIN_DEVICE_TOKEN_KEY = 'admin_fcm_token';
 const ADMIN_TOKEN_STORED_KEY = 'admin_token_stored';
 const LOG = '[AdminFCM]';
+const messaging = getMessaging();
 
 export const isAdminNotificationsEnabled = async () => {
   const stored = await AsyncStorage.getItem(ADMIN_TOKEN_STORED_KEY);
@@ -42,10 +46,10 @@ const requestNotificationPermission = async () => {
     return granted;
   }
 
-  const authStatus = await messaging().requestPermission();
+  const authStatus = await messaging.requestPermission();
   const enabled =
-    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+    authStatus === AuthorizationStatus.AUTHORIZED ||
+    authStatus === AuthorizationStatus.PROVISIONAL;
 
   if (!enabled) {
     console.warn(LOG, 'iOS notification permission denied');
@@ -112,8 +116,8 @@ export const syncAdminFcmToken = async () => {
       return {success: false, reason: 'permission_denied'};
     }
 
-    await messaging().registerDeviceForRemoteMessages();
-    const fcmToken = await messaging().getToken();
+    await messaging.registerDeviceForRemoteMessages();
+    const fcmToken = await messaging.getToken();
 
     if (!fcmToken) {
       console.warn(LOG, 'getToken returned empty');
@@ -156,21 +160,21 @@ export const setupAdminNotificationHandlers = (onDepositNotification, lastMessag
     handleMessage(remoteMessage);
   };
 
-  const unsubscribe = messaging().onMessage(onMessage);
+  const unsubscribe = messaging.onMessage(onMessage);
 
-  messaging().onNotificationOpenedApp(remoteMessage => {
+  messaging.onNotificationOpenedApp(remoteMessage => {
     console.log(LOG, 'Opened from background');
     onMessage(remoteMessage);
   });
 
-  messaging().getInitialNotification().then(remoteMessage => {
+  messaging.getInitialNotification().then(remoteMessage => {
     if (remoteMessage) {
       console.log(LOG, 'Opened from quit');
       onMessage(remoteMessage);
     }
   });
 
-  const unsubscribeRefresh = messaging().onTokenRefresh(async newToken => {
+  const unsubscribeRefresh = messaging.onTokenRefresh(async newToken => {
     console.log(LOG, 'Token refreshed — re-registering with local backend');
     await registerAdminDeviceToken(newToken);
     await AsyncStorage.setItem(ADMIN_DEVICE_TOKEN_KEY, newToken);
