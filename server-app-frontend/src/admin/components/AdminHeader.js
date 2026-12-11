@@ -12,15 +12,13 @@ import { navigateToAdminProfile } from '../utils/navigation';
  * Shared admin navigation header.
  *
  * Modes:
- * - Brand (no title): menu + centered Comtech logo + profile
- * - Page title: menu (+ optional back) + centered title + profile
+ * - All pages: menu (+ optional back) + logo/title + profile
  */
 const AdminHeader = ({
   userName,
   title,
   showProfile = true,
   showMenu = true,
-  showLogo,
   profileActive = false,
   onProfilePress,
   onBack,
@@ -34,9 +32,6 @@ const AdminHeader = ({
   const { user } = useAdmin();
 
   const resolvedName = userName || (user && user.name) || '';
-  const hasTitle = Boolean(title);
-  // Centered logo on brand/home headers (e.g. Dashboard)
-  const shouldShowLogo = showLogo != null ? showLogo : !hasTitle;
   const handleMenu = onMenuPress || openDrawer;
 
   const handleProfile = useCallback(() => {
@@ -56,22 +51,6 @@ const AdminHeader = ({
   return (
     <View style={[styles.bar, { paddingTop: insets.top + (compact ? 6 : 10) }]}>
       <View style={[styles.header, compact && styles.headerCompact]}>
-        {/* Centered brand logo or page title */}
-        <View style={styles.centerOverlay} pointerEvents="none">
-          {hasTitle ? (
-            <Text style={styles.title} numberOfLines={1}>
-              {title}
-            </Text>
-          ) : shouldShowLogo ? (
-            <Image
-              source={require('../../../asset/images/logo-header-white.png')}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Comtech Gold"
-            />
-          ) : null}
-        </View>
-
         <View style={[styles.side, styles.sideLeft]}>
           <View style={styles.leftCluster}>
             {showMenu ? (
@@ -95,6 +74,19 @@ const AdminHeader = ({
                 <BackIcon size={22} />
               </TouchableOpacity>
             ) : null}
+
+            {title ? (
+              <Text style={styles.title} numberOfLines={1}>
+                {title}
+              </Text>
+            ) : (
+              <Image
+                source={require('../../../asset/images/logo-header-white.png')}
+                style={styles.logo}
+                resizeMode="contain"
+                accessibilityLabel="Comtech Gold"
+              />
+            )}
           </View>
         </View>
 
@@ -140,23 +132,17 @@ const styles = StyleSheet.create({
   headerCompact: {
     minHeight: 40,
   },
-  centerOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 56,
-  },
   title: {
     color: adminColors.textPrimary,
     fontSize: 17,
     fontWeight: '700',
     letterSpacing: 0.2,
-    textAlign: 'center',
+    marginLeft: 4,
+    flexShrink: 1,
   },
   side: {
     minHeight: 40,
     justifyContent: 'center',
-    zIndex: 1,
   },
   sideLeft: {
     flex: 1,
@@ -184,6 +170,7 @@ const styles = StyleSheet.create({
   logo: {
     width: 118,
     height: 34,
+    marginLeft: 4,
   },
   backBtn: {
     width: 36,
