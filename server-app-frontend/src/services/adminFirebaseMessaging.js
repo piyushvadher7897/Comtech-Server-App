@@ -7,9 +7,9 @@ import {
   getMessaging,
 } from '@react-native-firebase/messaging';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
 import {PermissionsAndroid, Platform} from 'react-native';
-import {ADMIN_APP_URL, SERVER_APP_HEADERS} from '../global/constant';
+import {ADMIN_APP_URL} from '../global/constant';
+import api, { ADMIN_PANEL_API_BASE } from './adminPanelApi';
 import {ADMIN_TOKEN_KEY} from './adminTokenRefresh';
 import {handleFundDepositNotification, handleFundWithdrawNotification} from '../admin/utils/adminNotificationNavigation';
 
@@ -17,6 +17,7 @@ const ADMIN_DEVICE_TOKEN_KEY = 'admin_fcm_token';
 const ADMIN_TOKEN_STORED_KEY = 'admin_token_stored';
 const LOG = '[AdminFCM]';
 const messaging = getMessaging();
+let adminNotificationSyncPromise = null;
 
 export const isAdminNotificationsEnabled = async () => {
   const stored = await AsyncStorage.getItem(ADMIN_TOKEN_STORED_KEY);
@@ -39,7 +40,12 @@ const requestNotificationPermission = async () => {
     }
 
     const result = await PermissionsAndroid.request(permission);
-    const granted = result === PermissionsAndroid.RESULTS.GRANTED;
+    // On some Android versions the request result can be stale while the
+    // permission state has already changed. Confirm the actual state before
+    // reporting a denial to the post-login prompt.
+    const granted =
+      result === PermissionsAndroid.RESULTS.GRANTED ||
+      (await PermissionsAndroid.check(permission));
     if (!granted) {
       console.warn(LOG, 'Android POST_NOTIFICATIONS denied:', result);
     }
@@ -69,23 +75,17 @@ export const registerAdminDeviceToken = async fcmToken => {
     return {success: false, reason: 'not_logged_in'};
   }
 
-  const url = `${ADMIN_APP_URL}/api/appadmin/notification/device-token`;
+  const url = `${ADMIN_APP_URL}${ADMIN_PANEL_API_BASE}/notification/device-token`;
   console.log(LOG, 'POST', url);
 
   try {
-    const result = await axios.post(
-      url,
+    // Use the shared client: it adds the admin JWT and encrypts the JSON
+    // body before setting x-payload-encrypted. A raw axios call here would
+    // send {token} as plaintext and trigger PAYLOAD_ENCRYPTION_MISMATCH.
+    const result = await api.post(
+      `${ADMIN_PANEL_API_BASE}/notification/device-token`,
       {token: fcmToken},
-      {
-        timeout: 15000,
-        headers: {
-          'Content-Type': 'application/json',
-          ...SERVER_APP_HEADERS,
-          Authorization: authToken.startsWith('Bearer ')
-            ? authToken
-            : `Bearer ${authToken}`,
-        },
-      },
+      {timeout: 15000},
     );
 
     await AsyncStorage.setItem(ADMIN_TOKEN_STORED_KEY, 'Yes');
@@ -108,7 +108,7 @@ export const registerAdminDeviceToken = async fcmToken => {
   }
 };
 
-export const syncAdminFcmToken = async () => {
+const syncAdminFcmTokenOnce = async () => {
   console.log(LOG, 'sync started | backend:', ADMIN_APP_URL);
   try {
     const hasPermission = await requestNotificationPermission();
@@ -131,6 +131,23 @@ export const syncAdminFcmToken = async () => {
     console.error(LOG, 'sync error:', err?.message || err);
     return {success: false, reason: 'error', message: err?.message || String(err)};
   }
+};
+
+/**
+ * Share one in-flight permission/token request across all admin lifecycle
+ * callers. Login, session restore, and AppState activation can fire together;
+ * only one native permission request should ever run at a time.
+ */
+export const syncAdminFcmToken = () => {
+  if (adminNotificationSyncPromise) {
+    return adminNotificationSyncPromise;
+  }
+
+  adminNotificationSyncPromise = syncAdminFcmTokenOnce().finally(() => {
+    adminNotificationSyncPromise = null;
+  });
+
+  return adminNotificationSyncPromise;
 };
 
 export const setupAdminNotificationHandlers = (onDepositNotification, lastMessageIdRef) => {

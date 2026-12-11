@@ -1,4 +1,4 @@
-import api from './apiClient';
+import api, { ADMIN_PANEL_API_BASE } from './adminPanelApi';
 import {
   USER_ROLES,
   normStatus,
@@ -6,7 +6,7 @@ import {
   statusFilterToWorkflowQuery,
 } from '../admin/constants/depositStatus';
 
-const APP_ADMIN_BASE = '/api/appadmin';
+const APP_ADMIN_BASE = ADMIN_PANEL_API_BASE;
 export const DEPOSIT_LIST_PAGE_SIZE = 10;
 
 /** Same default date range as web admin Common.jsx (last 3 months from 1st → today) */

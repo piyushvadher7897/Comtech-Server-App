@@ -1,9 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { AdminProvider, useAdmin } from '../admin/context/AdminContext';
-import AdminLoginScreen from '../admin/screens/AdminLoginScreen';
-import AdminOtpScreen from '../admin/screens/AdminOtpScreen';
 import AdminDashboardScreen from '../admin/screens/AdminDashboardScreen';
 import FundDepositListScreen from '../admin/screens/FundDepositListScreen';
 import FundWithdrawListScreen from '../admin/screens/FundWithdrawListScreen';
@@ -14,9 +11,6 @@ import WithdrawDetailScreen from '../admin/screens/WithdrawDetailScreen';
 import TakeActionScreen from '../admin/screens/TakeActionScreen';
 import TakeWithdrawActionScreen from '../admin/screens/TakeWithdrawActionScreen';
 import ApprovalSuccessScreen from '../admin/screens/ApprovalSuccessScreen';
-import AdminForgotPasswordScreen from '../admin/screens/AdminForgotPasswordScreen';
-import AdminForgotOtpScreen from '../admin/screens/AdminForgotOtpScreen';
-import AdminResetPasswordScreen from '../admin/screens/AdminResetPasswordScreen';
 import AdminTabBar from '../admin/components/AdminTabBar';
 import AdminNotificationHandler from '../admin/components/AdminNotificationHandler';
 import AdminDepositNotificationListener from '../admin/components/AdminDepositNotificationListener';
@@ -70,68 +64,7 @@ const AdminTabNavigator = () => (
   </>
 );
 
-const AdminFlow = () => {
-  const { user, pendingLogin, clearPendingLogin, restoreSession } = useAdmin();
-  const [authStage, setAuthStage] = useState('login');
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotOtp, setForgotOtp] = useState('');
-
-  useEffect(() => {
-    restoreSession();
-  }, [restoreSession]);
-
-  if (!user) {
-    if (pendingLogin) {
-      return (
-        <AdminOtpScreen
-          onBack={() => {
-            clearPendingLogin();
-            setAuthStage('login');
-          }}
-        />
-      );
-    }
-    if (authStage === 'forgotEmail') {
-      return (
-        <AdminForgotPasswordScreen
-          onBack={() => setAuthStage('login')}
-          onOtpSent={email => {
-            setForgotEmail(email);
-            setForgotOtp('');
-            setAuthStage('forgotOtp');
-          }}
-        />
-      );
-    }
-    if (authStage === 'forgotOtp') {
-      return (
-        <AdminForgotOtpScreen
-          email={forgotEmail}
-          onBack={() => setAuthStage('forgotEmail')}
-          onContinue={otp => {
-            setForgotOtp(otp);
-            setAuthStage('resetPassword');
-          }}
-        />
-      );
-    }
-    if (authStage === 'resetPassword') {
-      return (
-        <AdminResetPasswordScreen
-          email={forgotEmail}
-          otp={forgotOtp}
-          onBack={() => setAuthStage('forgotOtp')}
-          onSuccess={() => {
-            setForgotEmail('');
-            setForgotOtp('');
-            setAuthStage('login');
-          }}
-        />
-      );
-    }
-    return <AdminLoginScreen onForgotPassword={() => setAuthStage('forgotEmail')} />;
-  }
-
+const AdminNavigator = () => {
   return (
     <>
       <AdminDepositNotificationListener />
@@ -159,11 +92,5 @@ const AdminFlow = () => {
     </>
   );
 };
-
-const AdminNavigator = () => (
-  <AdminProvider>
-    <AdminFlow />
-  </AdminProvider>
-);
 
 export default AdminNavigator;

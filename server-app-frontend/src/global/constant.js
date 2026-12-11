@@ -8,12 +8,12 @@ const SERVER_PRICE_SOCKET_PROD = 'https://appapi.comtechgold.com';
 // const SERVER_SOCKET_LOCAL = 'ws://192.168.1.7:5081';
 
 // ─── Admin Side tab (fund deposit approval — /api/appadmin/*) ───
-const ADMIN_PROD_URL = 'https://appapi.comtechgold.com';
+const ADMIN_PROD_URL = 'https://demoapi.comtechgold.com';
 const ADMIN_LOCAL_PORT = 5001; // match cgoldBack_new_transform/envs/local.env PORT
 
 // Set Mac LAN IP when testing admin on a physical phone (e.g. '192.168.1.42')
 // const ADMIN_LOCAL_HOST = null;
-const ADMIN_LOCAL_HOST = '192.168.1.3';
+const ADMIN_LOCAL_HOST = '192.168.1.4';
 
 // true = release APK also uses http://78.129.235.52:5056 for admin APIs.
 // false = release APK uses https://appapi.comtechgold.com
@@ -44,6 +44,15 @@ export const SERVER_APP_USER_AGENT = 'ComTechServer/1.0';
 export const SERVER_APP_HEADERS = {
   'User-Agent': SERVER_APP_USER_AGENT,
   comtechserver: 'true',
+  // The backend uses the same metadata gate for browser admin-panel and
+  // Server App requests. Keep these values in the shared header object so
+  // login, refresh, and every apiClient request pass that gate consistently.
+  'x-cw1r7l': 'server-app',
+  'x-cw8b0d': ADMIN_PROD_URL,
+  'x-cw8f2a': 'server-app',
+  'x-cw7k1p': 'server-app',
+  'x-cw5h4r': 'server-app',
+  'x-cw6n3q': 'server-app',
 };
 
 // Must match PAYLOAD_ENCRYPTION_KEY on the API and the mobile app.

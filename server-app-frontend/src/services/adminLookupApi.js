@@ -1,8 +1,8 @@
-import api from './apiClient';
+import api, { ADMIN_PANEL_API_BASE } from './adminPanelApi';
 import { getWebAdminDateRange } from './adminApi';
 
 export const LOOKUP_PAGE_SIZE = 15;
-const APP_ADMIN_BASE = '/api/appadmin';
+const APP_ADMIN_BASE = ADMIN_PANEL_API_BASE;
 
 const formatName = (firstName, lastName, email) => {
   const full = `${firstName || ''} ${lastName || ''}`.trim();
