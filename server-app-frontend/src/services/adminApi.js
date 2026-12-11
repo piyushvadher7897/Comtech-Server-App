@@ -543,7 +543,7 @@ export const mapUiActionToWorkflow = selectedStatus => {
 
 /**
  * Unified workflow action — mirrors web admin process via
- * POST /api/appadmin/funddeposit/action (same rules as fundDepositWorkflowService).
+ * POST /api1/admin_backend/api/funddeposit/action (same rules as fundDepositWorkflowService).
  */
 export const submitWorkflowAction = async (deposit, selectedStatus, remarks) => {
   const id = deposit && (deposit.id || (deposit._raw && (deposit._raw._id || deposit._raw.id)));

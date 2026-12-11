@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import DeviceInfo from 'react-native-device-info';
 import { ADMIN_APP_URL, SERVER_APP_HEADERS } from '../global/constant';
+import { ADMIN_PANEL_API_BASE } from './adminPanelApi';
 
 export const ADMIN_TOKEN_KEY = 'adminToken';
 export const ADMIN_SESSION_KEY = 'adminSession';
@@ -83,7 +84,7 @@ export const clearAdminAuthStorage = async () => {
 const requestAdminTokenRefresh = async token => {
   const deviceID = await DeviceInfo.getUniqueId();
   const { data } = await axios.post(
-    `${ADMIN_APP_URL}/api/appadmin/auth/refresh-token`,
+    `${ADMIN_APP_URL}${ADMIN_PANEL_API_BASE}/auth/refresh-token`,
     { deviceID },
     {
       timeout: 30000,

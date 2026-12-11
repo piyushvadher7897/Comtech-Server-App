@@ -12,12 +12,12 @@ const ADMIN_PROD_URL = 'https://demoapi.comtechgold.com';
 const ADMIN_LOCAL_PORT = 5001; // match cgoldBack_new_transform/envs/local.env PORT
 
 // Set Mac LAN IP when testing admin on a physical phone (e.g. '192.168.1.42')
-// const ADMIN_LOCAL_HOST = null;
-const ADMIN_LOCAL_HOST = '192.168.1.4';
+const ADMIN_LOCAL_HOST = null;
+// const ADMIN_LOCAL_HOST = '192.168.1.4';
 
 // true = release APK also uses http://78.129.235.52:5056 for admin APIs.
 // false = release APK uses https://appapi.comtechgold.com
-const ADMIN_USE_REMOTE_TEST = true;
+const ADMIN_USE_REMOTE_TEST = false;
 
 const getLocalAdminUrl = () => {
   if (ADMIN_LOCAL_HOST) {
