@@ -12,6 +12,7 @@ import {ADMIN_APP_URL} from '../global/constant';
 import api, { ADMIN_PANEL_API_BASE } from './adminPanelApi';
 import {ADMIN_TOKEN_KEY} from './adminTokenRefresh';
 import {handleFundDepositNotification, handleFundWithdrawNotification} from '../admin/utils/adminNotificationNavigation';
+import {ensureRemoteMessageRegistration} from './remoteMessageRegistration';
 
 const ADMIN_DEVICE_TOKEN_KEY = 'admin_fcm_token';
 const ADMIN_TOKEN_STORED_KEY = 'admin_token_stored';
@@ -116,7 +117,7 @@ const syncAdminFcmTokenOnce = async () => {
       return {success: false, reason: 'permission_denied'};
     }
 
-    await messaging.registerDeviceForRemoteMessages();
+    await ensureRemoteMessageRegistration(messaging);
     const fcmToken = await messaging.getToken();
 
     if (!fcmToken) {

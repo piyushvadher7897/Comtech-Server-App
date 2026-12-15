@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import {Platform} from 'react-native';
 import {SERVER_APP_URL} from '../global/constant';
+import {ensureRemoteMessageRegistration} from './remoteMessageRegistration';
 
 const LOG = '[ServerFCM]';
 const messaging = getMessaging();
@@ -58,7 +59,7 @@ const getFcmToken = async () => {
     return null;
   }
 
-  await messaging.registerDeviceForRemoteMessages();
+  await ensureRemoteMessageRegistration(messaging);
   const fcmToken = await messaging.getToken();
 
   if (!fcmToken) {
