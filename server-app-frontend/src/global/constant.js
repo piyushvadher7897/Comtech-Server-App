@@ -8,7 +8,7 @@ const SERVER_PRICE_SOCKET_PROD = 'https://appapi.comtechgold.com';
 // const SERVER_SOCKET_LOCAL = 'ws://192.168.1.7:5081';
 
 // ─── Admin Side tab (fund deposit approval — /api/appadmin/*) ───
-const ADMIN_PROD_URL = 'https://demoapi.comtechgold.com';
+const ADMIN_PROD_URL = 'https://appapi.comtechgold.com';
 const ADMIN_LOCAL_PORT = 5001; // match cgoldBack_new_transform/envs/local.env PORT
 
 // Set Mac LAN IP when testing admin on a physical phone (e.g. '192.168.1.42')
