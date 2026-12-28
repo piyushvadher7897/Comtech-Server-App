@@ -9,6 +9,6 @@ import api from './apiClient';
  */
 // The Server App uses the mobile/admin API router. The admin_backend prefix is
 // the web admin router and does not expose /auth/login or /auth/refresh-token.
-export const ADMIN_PANEL_API_BASE = '/api1/appadmin';
+export const ADMIN_PANEL_API_BASE = '/api/appadmin';
 
 export default api;
